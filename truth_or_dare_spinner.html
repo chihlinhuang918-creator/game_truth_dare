@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>真心話大冒險 - 轉轉抽抽樂</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        truth: {
+                            light: '#a78bfa', // purple-400
+                            DEFAULT: '#8b5cf6', // purple-500
+                            dark: '#6d28d9', // purple-700
+                        },
+                        dare: {
+                            light: '#f87171', // red-400
+                            DEFAULT: '#ef4444', // red-500
+                            dark: '#b91c1c', // red-700
+                        }
+                    },
+                    animation: {
+                        'spin-fast': 'spin 0.1s linear infinite',
+                        'bounce-in': 'bounceIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                    },
+                    keyframes: {
+                        bounceIn: {
+                            '0%': { transform: 'scale(0.5)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 15px rgba(255, 255, 255, 0.5)' },
+                            '50%': { boxShadow: '0 0 30px rgba(255, 255, 255, 0.9)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            /* Vibrant party gradient */
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
+            background-attachment: fixed;
+            color: white;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        /* Hide scrollbar for editor lists but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Blurry text effect during spin */
+        .text-spinning {
+            filter: blur(2px);
+            transform: scale(0.98);
+            opacity: 0.7;
+            transition: all 0.05s;
+        }
+        
+        .text-settled {
+            filter: blur(0px);
+            transform: scale(1);
+            opacity: 1;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center relative">
+
+    <button onclick="requestEditorAccess()" class="absolute top-4 right-4 text-white/50 hover:text-white transition-colors p-2 z-50">
+        <i class="fas fa-cog text-xl"></i>
+    </button>
+
+    <div id="home-view" class="w-full max-w-5xl px-4 flex flex-col items-center justify-center w-full min-h-screen transition-opacity duration-500">
+        <h1 class="text-4xl md:text-6xl font-black mb-12 text-center tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 drop-shadow-lg">
+            真心話 <span class="text-white mx-2">X</span> 大冒險
+        </h1>
+        
+        <div class="flex flex-col md:flex-row gap-8 w-full justify-center">
+            <!-- Truth Card -->
+            <button onclick="startGame('truth')" class="group relative flex-1 min-h-[300px] md:min-h-[400px] glass-panel rounded-3xl p-8 flex flex-col items-center justify-center card-hover overflow-hidden border-2 border-transparent hover:border-truth-light cursor-pointer">
+                <div class="absolute inset-0 bg-gradient-to-br from-truth-dark/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-24 h-24 bg-truth rounded-full flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(139,92,246,0.5)] group-hover:animate-pulse-glow">
+                        <i class="fas fa-comment-dots text-4xl text-white"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-bold text-white mb-4">真心話</h2>
+                    <p class="text-truth-light text-lg font-medium">誠實面對，絕不說謊</p>
+                </div>
+            </button>
+
+            <!-- Dare Card -->
+            <button onclick="startGame('dare')" class="group relative flex-1 min-h-[300px] md:min-h-[400px] glass-panel rounded-3xl p-8 flex flex-col items-center justify-center card-hover overflow-hidden border-2 border-transparent hover:border-dare-light cursor-pointer">
+                <div class="absolute inset-0 bg-gradient-to-br from-dare-dark/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-24 h-24 bg-dare rounded-full flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(239,68,68,0.5)] group-hover:animate-pulse-glow">
+                        <i class="fas fa-fire text-4xl text-white"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-bold text-white mb-4">大冒險</h2>
+                    <p class="text-dare-light text-lg font-medium">勇敢挑戰，不見不散</p>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <div id="game-view" class="hidden w-full max-w-4xl px-4 flex flex-col items-center justify-center min-h-screen transition-opacity duration-500">
+        
+        <div class="w-full flex justify-between items-center mb-8 absolute top-4 px-4 max-w-4xl">
+            <button onclick="goHome()" class="glass-panel px-4 py-2 rounded-full flex items-center gap-2 hover:bg-white/20 transition">
+                <i class="fas fa-arrow-left"></i> 返回首頁
+            </button>
+            <div id="game-mode-badge" class="px-6 py-2 rounded-full font-bold text-lg tracking-widest shadow-lg">
+                <!-- Dynamically filled -->
+            </div>
+        </div>
+
+        <div class="w-full glass-panel rounded-3xl p-8 md:p-16 flex flex-col items-center relative overflow-hidden mt-16">
+            <!-- Spinner Display Area -->
+            <div class="w-full h-48 md:h-64 flex items-center justify-center mb-12 relative">
+                <!-- Decorative elements -->
+                <div class="absolute inset-0 border-y-2 border-white/10 flex items-center">
+                    <div class="w-full h-[1px] bg-white/20 absolute top-1/2 -translate-y-1/2 shadow-[0_0_10px_rgba(255,255,255,0.5)]"></div>
+                </div>
+                <div class="absolute left-0 w-16 h-full bg-gradient-to-r from-[rgba(30,27,75,0.8)] to-transparent z-10"></div>
+                <div class="absolute right-0 w-16 h-full bg-gradient-to-l from-[rgba(30,27,75,0.8)] to-transparent z-10"></div>
+
+                <!-- Text Container -->
+                <div id="spinner-text" class="text-2xl md:text-4xl font-bold text-center px-12 z-20 w-full break-words text-settled text-gray-300">
+                    準備好了嗎？
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <button id="draw-btn" onclick="spin()" class="relative overflow-hidden group px-12 py-5 rounded-full text-2xl font-black tracking-widest transition-all duration-300 hover:scale-105 shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                <span class="relative z-10">開 抽</span>
+                <div id="draw-btn-bg" class="absolute inset-0 transition-transform duration-300 group-hover:scale-110"></div>
+            </button>
+        </div>
+    </div>
+
+    <div id="editor-view" class="hidden w-full max-w-6xl px-4 flex flex-col h-screen py-8 transition-opacity duration-500">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold flex items-center gap-3">
+                <i class="fas fa-database text-blue-400"></i> 題庫管理系統
+            </h2>
+            <button onclick="goHome()" class="glass-panel px-6 py-2 rounded-lg hover:bg-white/20 transition flex items-center gap-2 text-red-300 hover:text-red-100 border-red-500/30">
+                <i class="fas fa-times"></i> 關閉並儲存
+            </button>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-6 flex-1 min-h-0">
+            <!-- Truth Editor -->
+            <div class="flex-1 glass-panel rounded-2xl flex flex-col p-6 min-h-0 border-t-4 border-t-truth">
+                <h3 class="text-xl font-bold text-truth-light mb-4 flex items-center gap-2">
+                    <i class="fas fa-comment-dots"></i> 真心話列表 (<span id="truth-count">0</span>)
+                </h3>
+                
+                <!-- Add New -->
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="new-truth-input" placeholder="新增真心話題目..." class="flex-1 bg-black/30 border border-white/20 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-truth-light transition" onkeypress="handleEnter(event, 'truth')">
+                    <button onclick="addQuestion('truth')" class="bg-truth hover:bg-truth-dark text-white px-4 py-2 rounded-lg transition shadow-lg">新增</button>
+                </div>
+
+                <!-- List -->
+                <div class="flex-1 overflow-y-auto no-scrollbar bg-black/20 rounded-lg p-2" id="truth-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Dare Editor -->
+            <div class="flex-1 glass-panel rounded-2xl flex flex-col p-6 min-h-0 border-t-4 border-t-dare">
+                <h3 class="text-xl font-bold text-dare-light mb-4 flex items-center gap-2">
+                    <i class="fas fa-fire"></i> 大冒險列表 (<span id="dare-count">0</span>)
+                </h3>
+                
+                <!-- Add New -->
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="new-dare-input" placeholder="新增大冒險題目..." class="flex-1 bg-black/30 border border-white/20 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-dare-light transition" onkeypress="handleEnter(event, 'dare')">
+                    <button onclick="addQuestion('dare')" class="bg-dare hover:bg-dare-dark text-white px-4 py-2 rounded-lg transition shadow-lg">新增</button>
+                </div>
+
+                <!-- List -->
+                <div class="flex-1 overflow-y-auto no-scrollbar bg-black/20 rounded-lg p-2" id="dare-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+        <div class="mt-4 text-center text-sm text-gray-400">
+            <i class="fas fa-info-circle"></i> 修改內容會自動儲存於此瀏覽器中。如需恢復預設，請清除瀏覽器資料。
+        </div>
+    </div>
+
+    <!-- Password Modal -->
+    <div id="password-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="glass-panel rounded-2xl p-8 max-w-sm w-full mx-4 transform scale-95 transition-transform duration-300" id="password-modal-content">
+            <div class="text-center mb-6">
+                <i class="fas fa-lock text-4xl text-gray-400 mb-4"></i>
+                <h3 class="text-2xl font-bold">輸入管理員密碼</h3>
+                <p class="text-sm text-gray-400 mt-2">請輸入密碼以編輯題庫</p>
+            </div>
+            
+            <input type="password" id="password-input" class="w-full bg-black/50 border border-white/20 rounded-lg px-4 py-3 text-center text-2xl tracking-[0.5em] text-white focus:outline-none focus:border-blue-500 transition mb-4" placeholder="••••••">
+            
+            <div id="password-error" class="text-red-400 text-sm text-center mb-4 hidden">
+                <i class="fas fa-exclamation-circle"></i> 密碼錯誤，請重試
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closePasswordModal()" class="flex-1 bg-gray-600 hover:bg-gray-700 py-3 rounded-lg transition font-bold">取消</button>
+                <button onclick="checkPassword()" class="flex-1 bg-blue-600 hover:bg-blue-700 py-3 rounded-lg transition font-bold">確認</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- General Message Modal (used for generic alerts instead of alert()) -->
+    <div id="msg-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="glass-panel rounded-2xl p-8 max-w-sm w-full mx-4 transform scale-95 transition-transform duration-300 flex flex-col items-center" id="msg-modal-content">
+            <i class="fas fa-info-circle text-4xl text-blue-400 mb-4"></i>
+            <p id="msg-text" class="text-lg text-center mb-6">訊息內容</p>
+            <button onclick="closeMsgModal()" class="w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-lg transition font-bold">確定</button>
+        </div>
+    </div>
+
+    <!-- Result Modal (The big reveal) -->
+    <div id="result-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex flex-col items-center justify-center p-4 opacity-0 transition-opacity duration-500">
+        
+        <!-- Confetti/Decorations container -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none" id="celebration-container">
+            <!-- Sparkles generated by JS -->
+        </div>
+
+        <div id="result-modal-content" class="glass-panel border-4 rounded-3xl p-8 md:p-12 max-w-2xl w-full text-center transform scale-50 transition-all duration-500 ease-out relative z-10 shadow-2xl">
+            <div id="result-type-badge" class="inline-block px-6 py-2 rounded-full font-bold text-xl mb-6 shadow-lg uppercase tracking-wider">
+                <!-- Dynamically filled -->
+            </div>
+            
+            <div class="min-h-[150px] flex items-center justify-center">
+                <h2 id="result-text" class="text-3xl md:text-5xl font-black leading-tight text-white drop-shadow-md">
+                    <!-- Result text -->
+                </h2>
+            </div>
+            
+            <button onclick="closeResultModal()" class="mt-10 px-10 py-4 bg-white/10 hover:bg-white/20 border border-white/30 rounded-full text-xl font-bold transition-all hover:scale-105 w-full md:w-auto mx-auto block">
+                完成挑戰 <i class="fas fa-check ml-2 text-green-400"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Default Data parsed from user prompt (cleaned up numbering)
+        const defaultData = {
+            truth: [
+                "你最近最開心的事情是甚麼?",
+                "你最近最討厭的事情是甚麼?",
+                "你最近最糗的事情是甚麼?",
+                "如果你可以隱形一天，你會做的事是什麼？",
+                "你最喜歡自己哪一點？",
+                "你去過最奇怪的上廁所地點是哪裡？",
+                "大聲唸出你最近傳給最好朋友或另一半的最後一則訊息。",
+                "你最大的「地雷點」是什麼？",
+                "你上一次說謊是什麼時候？",
+                "你做過最尷尬的事是什麼？",
+                "超敏感奶頭和超敏感牙齒只選哪一個?",
+                "在潛在的戀愛對象身上，什麼特質會讓你立刻放棄這段感情？",
+                "在場誰最了解你？",
+                "你做過最奇怪的夢是什麼？",
+                "你挑選對象時最看重的三件事是什麼？",
+                "你最糟糕的習慣是什麼？",
+                "你會在洗澡時尿尿嗎？",
+                "有什麼「噁心味道」其實你很喜歡？",
+                "你相信哪些迷信？",
+                "你嫉妒過誰？",
+                "你上一次哭是什麼時候？",
+                "你最大的恐懼是什麼？",
+                "你最近一次說「對不起」是什麼時候？為了什麼？",
+                "你對別人說過最傷人的話是什麼？",
+                "此刻讓你最興奮的一件事是什麼？",
+                "你對朋友說過謊嗎？",
+                "你第一次心碎是什麼時候？",
+                "你犯過最大的錯是什麼？",
+                "你收到過最好的稱讚是什麼？",
+                "你曾經愛過又不愛了嗎？",
+                "有什麼幼稚的習慣你到現在還保留？",
+                "你為了喜歡的人做過最蠢的事是什麼？",
+                "你坐在馬桶上時都在想什麼？",
+                "什麼事情最讓你快樂？",
+                "你覺得自己是個好人嗎？",
+                "你心中的完美一天是什麼樣子？",
+                "你覺得感情中可以有秘密嗎？",
+                "如果看到朋友的伴侶出軌，你會告訴朋友嗎？為什麼？",
+                "你很容易相信別人嗎？",
+                "你比較常聽從理性還是感性？",
+                "在場當中誰最了解真正的你？",
+                "過去一年，你在哪方面成長最多？",
+                "你的秘密暗戀對象是誰？",
+                "你用過最大膽的搭訕台詞是什麼？",
+                "你對任何一個前任還有感覺嗎？",
+                "你覺得哪個「意想不到的身體部位」很性感？",
+                "如果必須親這個房間裡的一個人，你會選誰？",
+                "你最大的感情地雷是什麼？",
+                "現在立刻親一個人，你會選誰？",
+                "你調情時做過最大膽的舉動是什麼？",
+                "房間裡最性感的人是誰？",
+                "你曾同時喜歡兩個人嗎？",
+                "你覺得這裡誰會是最會接吻的人？"
+            ],
+            dare: [
+                "跳TWERK",
+                "聞腋下",
+                "露奶頭道歉",
+                "打屁股(要發出聲音)",
+                "拿筆畫臉",
+                "BUKAKE (模擬)",
+                "和馬桶合照",
+                "阿黑顏",
+                "模仿同性戀雙模拍照\nhttps://www.instagram.com/reel/Da0Wsm3yWgp/",
+                "吐泡泡\nhttps://www.instagram.com/reel/DXMGd_EElrL/",
+                "親一個人",
+                "賞巴掌",
+                "彈額頭",
+                "跳NYA 123 ARIGATOU\nhttps://youtube.com/shorts/tl6uY8TSjrM",
+                "拍恐龍照\nhttps://www.instagram.com/reel/DbGAV-TR2tT/",
+                "罰一杯酒"
+            ]
+        };
+
+        // App State
+        let appData = { truth: [], dare: [] };
+        let currentMode = null; // 'truth' or 'dare'
+        let isSpinning = false;
+        const ADMIN_PASSWORD = "5678";
+
+        function loadData() {
+            const saved = localStorage.getItem('truthOrDareData');
+            if (saved) {
+                try {
+                    appData = JSON.parse(saved);
+                    // Ensure arrays exist in case of old broken save
+                    if (!appData.truth) appData.truth = [...defaultData.truth];
+                    if (!appData.dare) appData.dare = [...defaultData.dare];
+                } catch (e) {
+                    console.error("Failed to parse local storage", e);
+                    appData = JSON.parse(JSON.stringify(defaultData));
+                }
+            } else {
+                appData = JSON.parse(JSON.stringify(defaultData));
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('truthOrDareData', JSON.stringify(appData));
+        }
+
+        function showView(viewId) {
+            ['home-view', 'game-view', 'editor-view'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === viewId) {
+                    el.classList.remove('hidden');
+                    // slight delay for transition
+                    setTimeout(() => el.classList.remove('opacity-0'), 50);
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.add('opacity-0');
+                }
+            });
+        }
+
+        function goHome() {
+            if(isSpinning) return;
+            showView('home-view');
+        }
+
+        function startGame(mode) {
+            currentMode = mode;
+            
+            // Check if there are questions
+            if (appData[mode].length === 0) {
+                showMsg(`目前「${mode === 'truth' ? '真心話' : '大冒險'}」題庫為空，請先至設定新增題目！`);
+                return;
+            }
+
+            // Setup UI
+            const badge = document.getElementById('game-mode-badge');
+            const btnBg = document.getElementById('draw-btn-bg');
+            const btn = document.getElementById('draw-btn');
+            
+            if (mode === 'truth') {
+                badge.textContent = '真心話';
+                badge.className = 'px-6 py-2 rounded-full font-bold text-lg tracking-widest shadow-lg bg-truth text-white';
+                btnBg.className = 'absolute inset-0 transition-transform duration-300 group-hover:scale-110 bg-truth';
+                btn.className = 'relative overflow-hidden group px-12 py-5 rounded-full text-2xl font-black tracking-widest transition-all duration-300 hover:scale-105 shadow-[0_0_20px_rgba(139,92,246,0.5)]';
+            } else {
+                badge.textContent = '大冒險';
+                badge.className = 'px-6 py-2 rounded-full font-bold text-lg tracking-widest shadow-lg bg-dare text-white';
+                btnBg.className = 'absolute inset-0 transition-transform duration-300 group-hover:scale-110 bg-dare';
+                btn.className = 'relative overflow-hidden group px-12 py-5 rounded-full text-2xl font-black tracking-widest transition-all duration-300 hover:scale-105 shadow-[0_0_20px_rgba(239,68,68,0.5)]';
+            }
+
+            document.getElementById('spinner-text').textContent = '點擊「開抽」開始命運的輪盤';
+            document.getElementById('spinner-text').className = 'text-2xl md:text-4xl font-bold text-center px-12 z-20 w-full break-words text-settled text-gray-400';
+            
+            showView('game-view');
+        }
+
+        // Utility to format text (e.g. handle links in dare)
+        function formatResultText(text) {
+            // Very simple link detection for display
+            if(text.includes('http')) {
+                const parts = text.split('\n');
+                if(parts.length > 1) {
+                    return `<span>${parts[0]}</span><br><span class="text-sm opacity-70 mt-2 block break-all">🔗 ${parts[1]}</span>`;
+                }
+            }
+            return text;
+        }
+
+        function spin() {
+            if (isSpinning) return;
+            
+            const pool = appData[currentMode];
+            if (pool.length === 0) return;
+
+            isSpinning = true;
+            const btn = document.getElementById('draw-btn');
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            const spinnerText = document.getElementById('spinner-text');
+            
+            // Animation config
+            const duration = 3000; // Total spin time 3s
+            const startInterval = 40; // Swap every 40ms initially
+            let elapsed = 0;
+            let currentInterval = startInterval;
+            let timerId;
+
+            // Select final winner
+            const winnerIndex = Math.floor(Math.random() * pool.length);
+            const winnerText = pool[winnerIndex];
+
+            const tick = () => {
+                elapsed += currentInterval;
+                
+                // Ease out effect: increase interval as time goes on
+                if (elapsed > duration * 0.5) currentInterval += 10;
+                if (elapsed > duration * 0.8) currentInterval += 20;
+
+                if (elapsed >= duration) {
+                    // Stop spinning
+                    clearTimeout(timerId);
+                    spinnerText.innerHTML = formatResultText(winnerText);
+                    spinnerText.className = 'text-3xl md:text-5xl font-black text-center px-12 z-20 w-full break-words text-settled text-white';
+                    
+                    // Show modal after a tiny delay
+                    setTimeout(() => {
+                        showResultModal(winnerText, currentMode);
+                        isSpinning = false;
+                        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    }, 500);
+                    return;
+                }
+
+                // Show random item while spinning
+                const randomIndex = Math.floor(Math.random() * pool.length);
+                // Strip links for the fast spinning display to keep it clean
+                let tempText = pool[randomIndex].split('\n')[0];
+                
+                spinnerText.textContent = tempText;
+                
+                // Toggle classes for blur effect
+                spinnerText.className = 'text-2xl md:text-4xl font-bold text-center px-12 z-20 w-full break-words text-spinning text-gray-300';
+                
+                timerId = setTimeout(tick, currentInterval);
+            };
+
+            // Start tick
+            tick();
+        }
+
+        function showResultModal(text, mode) {
+            const modal = document.getElementById('result-modal');
+            const content = document.getElementById('result-modal-content');
+            const badge = document.getElementById('result-type-badge');
+            const textEl = document.getElementById('result-text');
+            
+            modal.classList.remove('hidden');
+            
+            // Trigger reflow
+            void modal.offsetWidth;
+            
+            modal.classList.remove('opacity-0');
+            content.classList.remove('scale-50');
+            content.classList.add('scale-100');
+            
+            if (mode === 'truth') {
+                badge.textContent = '真心話';
+                badge.className = 'inline-block px-8 py-3 rounded-full font-black text-2xl mb-8 shadow-lg bg-truth text-white';
+                content.className = 'glass-panel border-4 border-truth-light rounded-3xl p-8 md:p-12 max-w-2xl w-full text-center transform transition-all duration-500 ease-out relative z-10 shadow-[0_0_50px_rgba(139,92,246,0.3)]';
+            } else {
+                badge.textContent = '大冒險';
+                badge.className = 'inline-block px-8 py-3 rounded-full font-black text-2xl mb-8 shadow-lg bg-dare text-white';
+                content.className = 'glass-panel border-4 border-dare-light rounded-3xl p-8 md:p-12 max-w-2xl w-full text-center transform transition-all duration-500 ease-out relative z-10 shadow-[0_0_50px_rgba(239,68,68,0.3)]';
+            }
+
+            textEl.innerHTML = formatResultText(text);
+
+            createCelebration();
+        }
+
+        function closeResultModal() {
+            const modal = document.getElementById('result-modal');
+            const content = document.getElementById('result-modal-content');
+            
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-50');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.getElementById('celebration-container').innerHTML = '';
+            }, 500);
+        }
+
+        function createCelebration() {
+            const container = document.getElementById('celebration-container');
+            container.innerHTML = '';
+            const colors = ['#8b5cf6', '#ef4444', '#fbbf24', '#34d399', '#60a5fa'];
+            
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'absolute w-3 h-3 rounded-full opacity-0';
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                const startX = 50;
+                const startY = 50;
+                const endX = 50 + (Math.random() * 100 - 50); // -50vw to +50vw
+                const endY = 50 + (Math.random() * 100 - 50); // -50vh to +50vh
+                
+                particle.style.left = startX + '%';
+                particle.style.top = startY + '%';
+                
+                particle.animate([
+                    { transform: 'translate(-50%, -50%) scale(0)', opacity: 1 },
+                    { transform: `translate(calc(-50% + ${endX}vw), calc(-50% + ${endY}vh)) scale(1.5)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 1000,
+                    easing: 'cubic-bezier(0, .9, .57, 1)',
+                    fill: 'forwards'
+                });
+                
+                container.appendChild(particle);
+            }
+        }
+
+        function showMsg(text) {
+            const modal = document.getElementById('msg-modal');
+            const content = document.getElementById('msg-modal-content');
+            document.getElementById('msg-text').textContent = text;
+            
+            modal.classList.remove('hidden');
+            void modal.offsetWidth;
+            modal.classList.remove('opacity-0');
+            content.classList.remove('scale-95');
+        }
+
+        function closeMsgModal() {
+            const modal = document.getElementById('msg-modal');
+            const content = document.getElementById('msg-modal-content');
+            modal.classList.add('opacity-0');
+            content.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function requestEditorAccess() {
+            const modal = document.getElementById('password-modal');
+            const content = document.getElementById('password-modal-content');
+            const input = document.getElementById('password-input');
+            
+            input.value = '';
+            document.getElementById('password-error').classList.add('hidden');
+            
+            modal.classList.remove('hidden');
+            void modal.offsetWidth;
+            modal.classList.remove('opacity-0');
+            content.classList.remove('scale-95');
+            input.focus();
+        }
+
+        function closePasswordModal() {
+            const modal = document.getElementById('password-modal');
+            const content = document.getElementById('password-modal-content');
+            modal.classList.add('opacity-0');
+            content.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function checkPassword() {
+            const input = document.getElementById('password-input').value;
+            if (input === ADMIN_PASSWORD) {
+                closePasswordModal();
+                renderEditor();
+                setTimeout(() => showView('editor-view'), 300);
+            } else {
+                document.getElementById('password-error').classList.remove('hidden');
+                // Shake effect
+                const content = document.getElementById('password-modal-content');
+                content.animate([
+                    { transform: 'translateX(0)' },
+                    { transform: 'translateX(-10px)' },
+                    { transform: 'translateX(10px)' },
+                    { transform: 'translateX(-10px)' },
+                    { transform: 'translateX(10px)' },
+                    { transform: 'translateX(0)' }
+                ], { duration: 400 });
+            }
+        }
+
+        // Allow Enter key in password field
+        document.getElementById('password-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        function renderEditor() {
+            ['truth', 'dare'].forEach(mode => {
+                const listEl = document.getElementById(`${mode}-list`);
+                const countEl = document.getElementById(`${mode}-count`);
+                
+                listEl.innerHTML = '';
+                countEl.textContent = appData[mode].length;
+                
+                appData[mode].forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'flex justify-between items-start bg-white/5 p-3 mb-2 rounded border border-white/10 hover:bg-white/10 transition group';
+                    
+                    const textSpan = document.createElement('span');
+                    textSpan.className = 'text-sm whitespace-pre-wrap pr-4 text-gray-200';
+                    textSpan.textContent = item;
+                    
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'text-red-400 opacity-50 group-hover:opacity-100 hover:text-red-200 transition p-1';
+                    delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                    delBtn.onclick = () => deleteQuestion(mode, index);
+                    
+                    div.appendChild(textSpan);
+                    div.appendChild(delBtn);
+                    listEl.appendChild(div);
+                });
+            });
+        }
+
+        function addQuestion(mode) {
+            const inputEl = document.getElementById(`new-${mode}-input`);
+            const val = inputEl.value.trim();
+            
+            if (!val) return;
+            
+            appData[mode].push(val);
+            saveData();
+            inputEl.value = '';
+            renderEditor();
+            
+            // Scroll to bottom
+            const listEl = document.getElementById(`${mode}-list`);
+            listEl.scrollTop = listEl.scrollHeight;
+        }
+
+        function deleteQuestion(mode, index) {
+            appData[mode].splice(index, 1);
+            saveData();
+            renderEditor();
+        }
+
+        function handleEnter(e, mode) {
+            if (e.key === 'Enter') {
+                addQuestion(mode);
+            }
+        }
+
+        window.onload = () => {
+            loadData();
+            // Start on home view
+            showView('home-view');
+        };
+
+    </script>
+</body>
+</html>
